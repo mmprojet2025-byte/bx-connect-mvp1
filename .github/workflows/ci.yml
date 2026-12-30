@@ -81,9 +81,9 @@ jobs:
         working-directory: frontend-web
         run: npm ci
 
-      - name: Installer Chromium et WebKit pour Playwright
+      - name: Installer Chromium pour Playwright
         working-directory: frontend-web
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install --with-deps chromium
 
       - name: Verifier le frontend web
         working-directory: frontend-web
@@ -94,9 +94,65 @@ jobs:
           npm test
           npm run build
 
-      - name: Tester les parcours web avec Playwright
+      - name: Tester les parcours web avec Playwright (Chromium)
         working-directory: frontend-web
-        run: npm run test:e2e
+        run: npm run test:e2e -- --project=chromium
+
+  # WebKit sous Linux n'accepte pas la saisie clavier native des dates :
+  # tous les projets WebKit s'executent donc sous macOS, au plus pres de Safari.
+  frontend-web-webkit:
+    name: Frontend web - Playwright WebKit (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend-web/package-lock.json
+
+      - name: Regler la region en francais de Belgique
+        run: |
+          defaults write -g AppleLocale -string fr_BE
+          defaults write -g AppleLanguages -array fr-BE
+
+      - name: Verifier la region prise en compte par macOS
+        run: |
+          cat > "$RUNNER_TEMP/region.js" <<'JXA'
+          ObjC.import('Foundation')
+          function run() {
+            const date = $.NSDateComponents.alloc.init
+            date.year = 2026; date.month = 11; date.day = 1; date.hour = 12
+            const format = $.NSDateFormatter.alloc.init
+            format.dateStyle = $.NSDateFormatterShortStyle
+            format.timeStyle = $.NSDateFormatterNoStyle
+            return $.NSLocale.currentLocale.localeIdentifier.js + ' ' +
+              format.stringFromDate($.NSCalendar.currentCalendar.dateFromComponents(date)).js
+          }
+          JXA
+          region="$(osascript -l JavaScript "$RUNNER_TEMP/region.js")"
+          echo "Region et 1er novembre 2026 : $region"
+          case "$region" in
+            "fr_BE 1/11/"*|"fr_BE 01/11/"*) ;;
+            *) echo "::error::Region macOS inattendue : $region"; exit 1 ;;
+          esac
+
+      - name: Installer les dependances web
+        working-directory: frontend-web
+        run: npm ci
+
+      - name: Installer WebKit pour Playwright
+        working-directory: frontend-web
+        run: npx playwright install --with-deps webkit
+
+      - name: Tester les parcours web avec Playwright (WebKit)
+        working-directory: frontend-web
+        run: npm run test:e2e -- --project='webkit-*'
 
   mobile:
     name: Mobile - lint, contrats et export Expo
