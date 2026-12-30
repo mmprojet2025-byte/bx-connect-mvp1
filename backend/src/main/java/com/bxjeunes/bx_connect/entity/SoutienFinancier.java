@@ -21,9 +21,9 @@ public class SoutienFinancier {
 
     // ─── Fournisseur de paiement ──────────────────────────────────────────────
     @Column(length = 20)
-    private String fournisseur = "PAYPAL"; // 'PAYPAL', 'STRIPE', 'DECLARATION'
+    private String fournisseur; // 'STRIPE', 'DECLARATION' ; 'PAYPAL' sur d'anciennes lignes. Pas de défaut : à définir explicitement.
 
-    // ─── Champs PayPal ────────────────────────────────────────────────────────
+    // ─── Anciens champs PayPal (historique, plus alimentés) ────────────────────────────────────────────────────────
     @Column(length = 100)
     private String transactionId;
 
@@ -54,7 +54,7 @@ public class SoutienFinancier {
     private String reponseAdmin;
 
     @Column(length = 50)
-    private String typeSource; // 'PAYPAL', 'STRIPE', 'DECLARATION'
+    private String typeSource; // 'STRIPE', 'DECLARATION' ; 'PAYPAL' sur d'anciennes lignes
 
     @Column(nullable = false)
     private LocalDateTime dateCreation = LocalDateTime.now();

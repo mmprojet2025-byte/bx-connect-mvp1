@@ -1300,6 +1300,7 @@
   "paymentHistory": {
     "loadError": "Kan de historiek niet laden.",
     "supportFallback": "BX-CONNECT steun",
+    "providerUnknown": "Betaalmethode niet opgegeven",
     "loginTitle": "Aanmelding vereist",
     "loginText": "Meld u aan om uw historiek te bekijken.",
     "title": "Betaalhistoriek",

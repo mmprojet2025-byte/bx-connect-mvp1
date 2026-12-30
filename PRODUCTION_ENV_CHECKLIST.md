@@ -31,11 +31,6 @@ captures contenant ces valeurs.
 | `STRIPE_WEBHOOK_SECRET` | Oui si Stripe actif | `<stripe-live-webhook-secret>` | Secret webhook live. |
 | `STRIPE_SUCCESS_URL` | Oui si Stripe actif | `https://app.example.org/paiement/succes` | HTTPS, non local. |
 | `STRIPE_CANCEL_URL` | Oui si Stripe actif | `https://app.example.org/paiement/annule` | HTTPS, non local. |
-| `PAYPAL_CLIENT_ID` | Oui si PayPal actif | `<paypal-live-client-id>` | Identifiant PayPal live. |
-| `PAYPAL_CLIENT_SECRET` | Oui si PayPal actif | `<paypal-live-client-secret>` | Secret PayPal live. |
-| `PAYPAL_MODE` | Oui si PayPal actif | `live` | `live` en production reelle. |
-| `PAYPAL_RETURN_URL` | Oui si PayPal actif | `https://api.example.org/api/paiements/confirmer` | HTTPS, non local. |
-| `PAYPAL_CANCEL_URL` | Oui si PayPal actif | `https://api.example.org/api/paiements/annuler` | HTTPS, non local. |
 
 ## Frontend web Vite
 

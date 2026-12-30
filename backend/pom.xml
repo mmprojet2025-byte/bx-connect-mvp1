@@ -126,11 +126,10 @@
             <version>2.8.6</version>
         </dependency>
 
-        <!-- PayPal -->
+        <!-- Gson : lecture des evenements Stripe (version geree par Spring Boot) -->
         <dependency>
-            <groupId>com.paypal.sdk</groupId>
-            <artifactId>rest-api-sdk</artifactId>
-            <version>1.14.0</version>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
         </dependency>
 
         <!-- Stripe -->

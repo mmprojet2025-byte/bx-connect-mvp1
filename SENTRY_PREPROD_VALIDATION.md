@@ -146,7 +146,7 @@ In the Sentry preproduction project, verify:
 - no `Authorization` header is present;
 - no JWT, token, cookie, password, or secret is present;
 - no API body or raw Axios config/response/request is present;
-- no Stripe or PayPal secret/payment payload is present;
+- no Stripe or other payment provider secret/payment payload is present;
 - no private message, conversation body, email, or phone number is present;
 - requestId is present for captured API errors when the backend returned one.
 

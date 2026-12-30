@@ -11,8 +11,6 @@ import com.bxjeunes.bx_connect.repository.ActiviteRepository;
 import com.bxjeunes.bx_connect.repository.ProjetRepository;
 import com.bxjeunes.bx_connect.repository.SoutienFinancierRepository;
 import com.bxjeunes.bx_connect.repository.UserRepository;
-import com.paypal.api.payments.Payment;
-import com.paypal.base.rest.APIContext;
 import com.stripe.model.checkout.Session;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,27 +41,21 @@ class ActivityPaymentPolicyTest {
     @Mock UserRepository userRepository;
     @Mock ActiviteRepository activiteRepository;
     @Mock ProjetRepository projetRepository;
-    @Mock APIContext apiContext;
     @Mock com.bxjeunes.bx_connect.repository.InscriptionRepository registrations;
     @Mock com.bxjeunes.bx_connect.repository.MembreGroupeRepository memberships;
     private User member;
     private ActivityPaymentService policy;
 
     private StripeService stripeService;
-    private PayPalService payPalService;
 
     @BeforeEach
     void setUp() {
         stripeService = spy(new StripeService(soutienRepo, userRepository, activiteRepository, projetRepository));
-        payPalService = spy(new PayPalService(apiContext, soutienRepo, userRepository, activiteRepository, projetRepository));
         ReflectionTestUtils.setField(stripeService, "successUrl", "https://app.example.test/success");
         ReflectionTestUtils.setField(stripeService, "cancelUrl", "https://app.example.test/cancel");
-        ReflectionTestUtils.setField(payPalService, "returnUrl", "https://api.example.test/return");
-        ReflectionTestUtils.setField(payPalService, "cancelUrl", "https://api.example.test/cancel");
 
         policy = new ActivityPaymentService(activiteRepository, registrations, soutienRepo, memberships);
         ReflectionTestUtils.setField(stripeService, "activityPayments", policy);
-        ReflectionTestUtils.setField(payPalService, "activityPayments", policy);
         User user = new User();
         member = user; user.setRole(com.bxjeunes.bx_connect.entity.Role.MEMBRE); user.setActif(true);
         user.setId(1L);
@@ -91,28 +83,13 @@ class ActivityPaymentPolicyTest {
     }
 
     @Test
-    void publishedPaidActivityWithInvalidAmountIsRejectedByPayPalBeforeProviderCall() throws Exception {
-        PaiementRequest request = activityRequest();
-        when(activiteRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(activity(false, StatutActivite.PUBLIEE)));
-
-        assertThatThrownBy(() -> payPalService.creerPaiement(request))
-                .isInstanceOf(IllegalArgumentException.class);
-        verify(payPalService, never()).creerPaiementExterne(any());
-        verify(soutienRepo, never()).save(any());
-        verify(activiteRepository, never()).findById(any());
-    }
-
-    @Test
-    void unpublishedFreeActivityIsRejectedByBothServices() throws Exception {
+    void unpublishedFreeActivityIsRejectedByStripeBeforeProviderCall() throws Exception {
         PaiementRequest request = activityRequest();
         when(activiteRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(activity(true, StatutActivite.BROUILLON)));
 
         assertThatThrownBy(() -> stripeService.creerSessionCheckout(request))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> payPalService.creerPaiement(request))
-                .isInstanceOf(IllegalArgumentException.class);
         verify(stripeService, never()).creerSessionExterne(any());
-        verify(payPalService, never()).creerPaiementExterne(any());
         verify(soutienRepo, never()).save(any());
         verify(activiteRepository, never()).findById(any());
     }
@@ -125,18 +102,6 @@ class ActivityPaymentPolicyTest {
         assertThatThrownBy(() -> stripeService.creerSessionCheckout(request))
                 .isInstanceOf(IllegalArgumentException.class);
         verify(stripeService, never()).creerSessionExterne(any());
-        verify(soutienRepo, never()).save(any());
-        verify(activiteRepository, never()).findById(any());
-    }
-
-    @Test
-    void publishedFreeActivityIsRejectedByPayPalBeforeProviderCall() throws Exception {
-        PaiementRequest request = activityRequest();
-        when(activiteRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(activity(true, StatutActivite.PUBLIEE)));
-
-        assertThatThrownBy(() -> payPalService.creerPaiement(request))
-                .isInstanceOf(IllegalArgumentException.class);
-        verify(payPalService, never()).creerPaiementExterne(any());
         verify(soutienRepo, never()).save(any());
         verify(activiteRepository, never()).findById(any());
     }
@@ -160,29 +125,6 @@ class ActivityPaymentPolicyTest {
         assertThatNoException().isThrownBy(() -> stripeService.creerSessionCheckout(request));
         verify(stripeService).creerSessionExterne(any());
         verify(soutienRepo).save(any());
-    }
-
-    @Test
-    void privateActivityFinancialReadRejectsAnUnassignedReferentBeforeReturningSupports() {
-        User actor = new User(); actor.setId(1L); actor.setEmail("membre@example.test");
-        actor.setRole(com.bxjeunes.bx_connect.entity.Role.REFERENT);
-        when(userRepository.findByEmail(actor.getEmail())).thenReturn(Optional.of(actor));
-        Activite activity = activity(true, StatutActivite.PUBLIEE);
-        activity.setVisibilite(com.bxjeunes.bx_connect.entity.VisibiliteActivite.PRIVE_GROUPE);
-        activity.setCreateur(actor);
-        when(activiteRepository.findById(10L)).thenReturn(Optional.of(activity));
-        assertThatThrownBy(() -> payPalService.soutiensParActivite(10L)).hasMessage("Activité introuvable");
-        org.mockito.Mockito.verifyNoInteractions(soutienRepo);
-    }
-
-    @Test
-    void adminKeepsAuthorizedFinancialRead() {
-        User actor = new User(); actor.setId(1L); actor.setEmail("membre@example.test");
-        actor.setRole(com.bxjeunes.bx_connect.entity.Role.ADMIN);
-        when(userRepository.findByEmail(actor.getEmail())).thenReturn(Optional.of(actor));
-        when(activiteRepository.findById(10L)).thenReturn(Optional.of(activity(true, StatutActivite.PUBLIEE)));
-        assertThatNoException().isThrownBy(() -> payPalService.soutiensParActivite(10L));
-        verify(soutienRepo).findByActiviteId(10L);
     }
 
     @Test

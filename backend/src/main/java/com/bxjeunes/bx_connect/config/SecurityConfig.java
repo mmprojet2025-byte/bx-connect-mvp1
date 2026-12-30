@@ -54,10 +54,6 @@ public class SecurityConfig {
         // Annonces globales (public)
         "/api/annonces/globales",
 
-        // Paiements — callbacks PayPal
-        "/api/paiements/confirmer",
-        "/api/paiements/annuler",
-
         // Stripe — config publique + webhook
         "/api/stripe/config",
         "/api/stripe/webhook",

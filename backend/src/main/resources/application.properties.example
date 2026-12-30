@@ -41,12 +41,6 @@ upload.base-url=${UPLOAD_BASE_URL}
 
 # Les paiements sont désactivés par défaut.
 features.payments.stripe.enabled=${FEATURES_PAYMENTS_STRIPE_ENABLED:false}
-features.payments.paypal.enabled=${FEATURES_PAYMENTS_PAYPAL_ENABLED:false}
-paypal.client-id=${PAYPAL_CLIENT_ID:}
-paypal.client-secret=${PAYPAL_CLIENT_SECRET:}
-paypal.mode=${PAYPAL_MODE:sandbox}
-paypal.return-url=${PAYPAL_RETURN_URL}
-paypal.cancel-url=${PAYPAL_CANCEL_URL}
 stripe.secret-key=${STRIPE_SECRET_KEY:}
 stripe.publishable-key=${STRIPE_PUBLISHABLE_KEY:}
 stripe.webhook-secret=${STRIPE_WEBHOOK_SECRET:}

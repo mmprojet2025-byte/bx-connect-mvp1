@@ -165,20 +165,15 @@ export default function ActiviteDetail() {
     finally { setActionLoading(false); }
   };
 
-  const handlePayment = async provider => {
-    if (provider === 'STRIPE' && !stripeCheckoutAvailable) return;
+  const handlePayment = async () => {
+    if (!stripeCheckoutAvailable) return;
     setActionLoading(true); setError(''); setMessage(''); setVerifiedCheckout(false);
     try {
-      const response = await api.post(provider === 'STRIPE' ? '/stripe/checkout' : '/paiements/creer', { activiteId: Number(id), montant: activite.prix });
-      if (provider === 'STRIPE') { await observeStripePayment(response.data, true); return; }
-      const url = response.data.checkoutUrl || response.data.approvalUrl;
-      if (!url || !url.startsWith('https://')) throw new Error('Invalid payment redirect');
-      window.location.assign(url);
+      const response = await api.post('/stripe/checkout', { activiteId: Number(id), montant: activite.prix });
+      await observeStripePayment(response.data, true);
     } catch (err) {
-      if (provider === 'STRIPE') {
-        const current = await fetchActivite({ id, t, setActivite, setError, setLoading });
-        if (current?.raisonIndisponible === 'PAID_REGISTRATION_CANCELLED' || current?.statutInscription === 'PAYEE') return;
-      }
+      const current = await fetchActivite({ id, t, setActivite, setError, setLoading });
+      if (current?.raisonIndisponible === 'PAID_REGISTRATION_CANCELLED' || current?.statutInscription === 'PAYEE') return;
       const code = err?.response?.data?.code;
       setError(code === 'PAYMENT_WINDOW_CLOSED' ? t('activityEditor.paymentWindowClosed')
         : code === 'PAYMENT_UNCERTAIN' ? t('projectPayment.recoveryError') : t('activityEditor.paymentError'));
@@ -385,13 +380,12 @@ export default function ActiviteDetail() {
               <div className="flex flex-col gap-3 mt-5">
               {!activite.gratuite && isMembre && (activite.peutSInscrire || activite.statutInscription === 'EN_ATTENTE_PAIEMENT' || activite.raisonIndisponible === 'PAYMENT_WINDOW_CLOSED') ? <>
                 {activite.statutInscription === 'EN_ATTENTE_PAIEMENT' && <p>{t('activityEditor.paymentPending')}</p>}
-                {paymentOptions && !paymentOptions.STRIPE && !paymentOptions.PAYPAL && <p>{t('activityEditor.paymentError')}</p>}
+                {paymentOptions && !paymentOptions.STRIPE && <p>{t('activityEditor.paymentError')}</p>}
                 {paymentOptions?.STRIPE && (activite.statutInscription === 'EN_ATTENTE_PAIEMENT' ? <>
                   <button type="button" disabled={actionLoading} onClick={() => handleVerifyPayment()} className="rounded-xl border border-blue-700 px-4 py-3 font-semibold text-blue-700 disabled:opacity-50">{t('projectPayment.verifyStripe')}</button>
                   {verifiedCheckout && <button type="button" disabled={actionLoading} onClick={() => handleVerifyPayment(true)} className="rounded-xl bg-blue-700 px-4 py-3 font-semibold text-white disabled:opacity-50">{t('projectPayment.resume')}</button>}
-                </> : stripeCheckoutAvailable ? <button type="button" disabled={actionLoading} onClick={() => handlePayment('STRIPE')} className="rounded-xl bg-blue-700 px-4 py-3 font-semibold text-white disabled:opacity-50">{t('activityEditor.stripe')}</button>
+                </> : stripeCheckoutAvailable ? <button type="button" disabled={actionLoading} onClick={() => handlePayment()} className="rounded-xl bg-blue-700 px-4 py-3 font-semibold text-white disabled:opacity-50">{t('activityEditor.stripe')}</button>
                   : <p role="status">{t('activityEditor.paymentWindowClosed')}</p>)}
-                {paymentOptions?.PAYPAL && <button type="button" disabled={actionLoading} onClick={() => handlePayment('PAYPAL')} className="rounded-xl bg-blue-700 px-4 py-3 font-semibold text-white disabled:opacity-50">{t('activityEditor.paypal')}</button>}
                 {activite.statutInscription === 'EN_ATTENTE_PAIEMENT' && <button type="button" disabled={actionLoading} onClick={async () => {
                   setActionLoading(true); setVerifiedCheckout(false);
                   try { await api.post(`/activites/${id}/paiement/annuler`); await fetchActivite({ id, t, setActivite, setError, setLoading }); }

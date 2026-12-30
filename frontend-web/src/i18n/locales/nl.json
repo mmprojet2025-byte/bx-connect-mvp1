@@ -2302,7 +2302,8 @@
     "empty": "Nog geen betalingen.",
     "emptyStatus": "Geen betaling met status \"{{status}}\".",
     "discoverActivitiesToSupport": "Ontdek activiteiten om te steunen",
-    "bxSupport": "BX-CONNECT-steun"
+    "bxSupport": "BX-CONNECT-steun",
+    "providerUnknown": "Betaalmethode niet opgegeven"
   },
   "activityFeed": {
     "title": "Mijn activiteitenfeed",
@@ -3164,7 +3165,6 @@
     "cancelHelp": "Inschrijven is niet meer mogelijk. Bestaande gegevens blijven behouden. Er wordt geen automatische terugbetaling uitgevoerd.",
     "back": "Terug",
     "stripe": "Betalen met Stripe",
-    "paypal": "Betalen met PayPal",
     "paymentPending": "Betaling wacht op bevestiging",
     "paymentConfirmed": "Betaling bevestigd",
     "paymentError": "Betalen is niet beschikbaar. Probeer opnieuw of neem contact op met de organisator.",

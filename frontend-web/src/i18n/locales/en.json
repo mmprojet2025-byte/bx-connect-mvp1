@@ -2302,7 +2302,8 @@
     "empty": "No payment yet.",
     "emptyStatus": "No payment with status \"{{status}}\".",
     "discoverActivitiesToSupport": "Discover activities to support",
-    "bxSupport": "BX-CONNECT support"
+    "bxSupport": "BX-CONNECT support",
+    "providerUnknown": "Payment method not specified"
   },
   "activityFeed": {
     "title": "My activity feed",
@@ -3164,7 +3165,6 @@
     "cancelHelp": "The activity will no longer accept registrations. Existing data will be preserved. No automatic refund will be issued.",
     "back": "Back",
     "stripe": "Pay with Stripe",
-    "paypal": "Pay with PayPal",
     "paymentPending": "Payment awaiting confirmation",
     "paymentConfirmed": "Payment confirmed",
     "paymentError": "Payment is unavailable. Retry or contact the organiser.",

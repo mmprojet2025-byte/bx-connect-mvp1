@@ -230,7 +230,7 @@ Cet espace possède quatre onglets dédiés et ne doit pas reprendre visuellemen
 
 ### Fichiers d’écran présents mais hors navigation active
 
-`PaymentScreen`, `PaymentHistoryScreen` et `PrestationsMobileScreen` existent dans le code source mais ne sont pas reliés au navigateur actuel. Ils ne doivent pas générer de maquettes fonctionnelles ni suggérer un paiement. Dans cette version, les activités sont gratuites et tous les paiements d’activité Stripe/PayPal sont fermés.
+`PaymentScreen`, `PaymentHistoryScreen` et `PrestationsMobileScreen` existent dans le code source mais ne sont pas reliés au navigateur actuel. Ils ne doivent pas générer de maquettes fonctionnelles ni suggérer un paiement. Dans cette version, les activités sont gratuites et tous les paiements d’activité Stripe sont fermés.
 
 ## 7. Responsive sur téléphones
 

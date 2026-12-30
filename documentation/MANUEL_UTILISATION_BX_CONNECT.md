@@ -725,7 +725,7 @@ Le référent ne gère pas l’ensemble des utilisateurs de la plateforme, ne cr
 
 **Résultat attendu :** le statut du soutien est mis à jour.
 
-> Un soutien manuel est une déclaration de contribution ou d’accompagnement enregistrée dans Bx-Connect. Ce n’est pas un paiement en ligne. Aucun transfert d’argent Stripe ou PayPal ne doit être annoncé.
+> Un soutien manuel est une déclaration de contribution ou d’accompagnement enregistrée dans Bx-Connect. Ce n’est pas un paiement en ligne. Aucun transfert d’argent en ligne ne doit être annoncé.
 
 [Capture à ajouter : traitement d’un soutien manuel fictif]
 
@@ -824,7 +824,7 @@ Le partenaire utilise **Conversations** pour les échanges professionnels et **N
 
 ### 9.9 Limites du PARTENAIRE
 
-Le partenaire ne gère pas les comptes, les groupes ou les rôles. Les paiements Stripe et PayPal sont désactivés. Les affectations avancées restent masquées dans le MVP.
+Le partenaire ne gère pas les comptes, les groupes ou les rôles. Les paiements Stripe sont désactivés. Les affectations avancées restent masquées dans le MVP.
 
 ---
 
@@ -948,7 +948,6 @@ Certaines informations peuvent être relues depuis un cache local en lecture seu
 | Fonction | État actuel | Consigne utilisateur |
 |---|---|---|
 | Paiement Stripe | Désactivé et masqué | Ne pas chercher à payer par carte |
-| Paiement PayPal | Désactivé et masqué | Ne pas chercher à payer avec PayPal |
 | Historique de paiements en ligne | Masqué | Ne pas le confondre avec les soutiens manuels |
 | Prestations bénévoles avancées | Masquées | Ne pas les présenter en démonstration MVP |
 | Rapports avancés du référent | Masqués | Utiliser uniquement les écrans accessibles |
@@ -1034,7 +1033,7 @@ Vérifiez le rôle, le statut de l’élément et son groupe. Une action peut de
 
 ### 13.10 Paiement introuvable
 
-C’est le comportement attendu du MVP : Stripe et PayPal sont désactivés. Utilisez uniquement le parcours de soutien manuel lorsqu’il est proposé au PARTENAIRE.
+C’est le comportement attendu du MVP : Stripe est désactivé. Utilisez uniquement le parcours de soutien manuel lorsqu’il est proposé au PARTENAIRE.
 
 ---
 
@@ -1091,7 +1090,7 @@ Légende : **Oui** = disponible ; **Limité** = uniquement sur son périmètre o
 | Gérer les référents et groupes | Non | Non | Oui | Non | Non |
 | Gérer les comptes ADMIN | Non | Non | Non | Non | Oui |
 | Consulter les journaux d’audit | Non | Non | Non | Non | Oui |
-| Paiement Stripe ou PayPal | MVP masqué | MVP masqué | MVP masqué | MVP masqué | MVP masqué |
+| Paiement Stripe | MVP masqué | MVP masqué | MVP masqué | MVP masqué | MVP masqué |
 | Rapports/impact avancés | MVP masqué | MVP masqué | MVP masqué | MVP masqué | MVP masqué |
 
 Cette matrice résume l’interface actuelle. Les contrôles du backend restent la référence de sécurité : masquer un bouton ne remplace pas une autorisation serveur.

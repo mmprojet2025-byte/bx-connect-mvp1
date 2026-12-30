@@ -141,7 +141,7 @@ export default function HistoriquePaiements() {
                     ) : t('payment.bxSupport')}
                   </p>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    {p.fournisseur || 'STRIPE'} ·{' '}
+                    {p.fournisseur || t('payment.providerUnknown')} ·{' '}
                     {p.dateCreation ? new Date(p.dateCreation).toLocaleDateString(i18n.language || 'fr-BE', {
                       day: '2-digit', month: '2-digit', year: 'numeric'
                     }) : '—'}

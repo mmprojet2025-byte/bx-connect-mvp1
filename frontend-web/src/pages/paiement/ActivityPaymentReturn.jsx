@@ -11,7 +11,7 @@ export default function ActivityPaymentReturn() {
   const [paymentId, setPaymentId] = useState(null)
   const [registrationStatus, setRegistrationStatus] = useState(null)
   const checking = useRef(false)
-  const session = params.get('session_id'), payment = params.get('paymentId'), payer = params.get('PayerID')
+  const session = params.get('session_id')
   const observePayment = useCallback(data => {
     setPaymentId(data?.id || null)
     setRegistrationStatus(data?.statutInscription || null)
@@ -26,15 +26,14 @@ export default function ActivityPaymentReturn() {
     signal?.addEventListener('abort', release, { once: true })
     setBusy(true)
     try {
-      const response = session ? await api.get(`/stripe/session/${encodeURIComponent(session)}`, { signal })
-        : payment && payer ? await api.get('/paiements/confirmer', { params: { paymentId: payment, PayerID: payer } }) : null
+      const response = session ? await api.get(`/stripe/session/${encodeURIComponent(session)}`, { signal }) : null
       if (!signal?.aborted) observePayment(response?.data)
     } catch { if (!signal?.aborted) setState('paymentError') } finally {
       release()
       signal?.removeEventListener('abort', release)
       if (!signal?.aborted) setBusy(false)
     }
-  }, [session, payment, payer, observePayment])
+  }, [session, observePayment])
   const verify = async () => {
     if (!session || !paymentId) { await check(); return }
     if (checking.current) return

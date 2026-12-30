@@ -31,7 +31,7 @@ public interface SoutienFinancierRepository extends JpaRepository<SoutienFinanci
     @Query("SELECT s FROM SoutienFinancier s WHERE s.id = :id")
     Optional<SoutienFinancier> findByIdForUpdate(@Param("id") Long id);
 
-    // ─── Par donateur (utilisé par PayPalService, StripeService) ─────────────
+    // ─── Par donateur (utilisé par StripeService) ─────────────
     List<SoutienFinancier> findByDonateurId(Long donateurId);
 
     Page<SoutienFinancier> findByDonateurId(Long donateurId, Pageable pageable);
@@ -63,9 +63,6 @@ public interface SoutienFinancierRepository extends JpaRepository<SoutienFinanci
 
     // ─── Par activité ─────────────────────────────────────────────────────────
     List<SoutienFinancier> findByActiviteId(Long activiteId);
-
-    // ─── PayPal : recherche par paymentId ─────────────────────────────────────
-    Optional<SoutienFinancier> findByPaypalPaymentId(String paypalPaymentId);
 
     // ─── Stripe : recherche par session ID ───────────────────────────────────
     Optional<SoutienFinancier> findByStripeSessionId(String stripeSessionId);

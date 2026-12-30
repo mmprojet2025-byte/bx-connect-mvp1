@@ -171,24 +171,22 @@ class SecurityPropertiesGuardTest {
     void prodProfileWithDisabledPaymentsDoesNotRequirePaymentSecrets() {
         MockEnvironment environment = validProdEnvironment();
         environment.setProperty("features.payments.stripe.enabled", "false");
-        environment.setProperty("features.payments.paypal.enabled", "false");
 
         assertThatCode(() -> guard(environment).validate())
                 .doesNotThrowAnyException();
     }
 
     @Test
-    void presentPaymentSecretsDoNotEnableDisabledProviders() {
+    void presentPaymentSecretsDoNotEnableDisabledStripe() {
         MockEnvironment environment = validProdEnvironment();
         environment.setProperty("stripe.secret-key", "present-but-disabled-stripe-key");
-        environment.setProperty("paypal.client-id", "present-but-disabled-paypal-id");
 
         assertThatCode(() -> guard(environment).validate())
                 .doesNotThrowAnyException();
     }
 
     @Test
-    void enabledStripeDoesNotRequirePayPalConfiguration() {
+    void enabledStripeAcceptsValidConfiguration() {
         MockEnvironment environment = validProdEnvironment();
         enableValidStripe(environment);
 
@@ -212,44 +210,6 @@ class SecurityPropertiesGuardTest {
         assertThatThrownBy(() -> guard(environment).validate())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining(propertyName);
-    }
-
-    @Test
-    void enabledPayPalDoesNotRequireStripeConfiguration() {
-        MockEnvironment environment = validProdEnvironment();
-        enableValidPayPal(environment);
-
-        assertThatCode(() -> guard(environment).validate())
-                .doesNotThrowAnyException();
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "paypal.client-id",
-            "paypal.client-secret",
-            "paypal.mode",
-            "paypal.return-url",
-            "paypal.cancel-url"
-    })
-    void enabledPayPalRejectsEachMissingRequiredProperty(String propertyName) {
-        MockEnvironment environment = validProdEnvironment();
-        enableValidPayPal(environment);
-        environment.setProperty(propertyName, "");
-
-        assertThatThrownBy(() -> guard(environment).validate())
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining(propertyName);
-    }
-
-    @Test
-    void enabledPayPalRejectsUnknownMode() {
-        MockEnvironment environment = validProdEnvironment();
-        enableValidPayPal(environment);
-        environment.setProperty("paypal.mode", "unsupported");
-
-        assertThatThrownBy(() -> guard(environment).validate())
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("paypal.mode");
     }
 
     @Test
@@ -303,14 +263,5 @@ class SecurityPropertiesGuardTest {
         environment.setProperty("stripe.webhook-secret", "test-only-valid-stripe-webhook-key");
         environment.setProperty("stripe.success-url", "https://app.example.org/paiement/succes");
         environment.setProperty("stripe.cancel-url", "https://app.example.org/paiement/annule");
-    }
-
-    private void enableValidPayPal(MockEnvironment environment) {
-        environment.setProperty("features.payments.paypal.enabled", "true");
-        environment.setProperty("paypal.client-id", "test-only-valid-paypal-client-id");
-        environment.setProperty("paypal.client-secret", "test-only-valid-paypal-client-key");
-        environment.setProperty("paypal.mode", "live");
-        environment.setProperty("paypal.return-url", "https://api.example.org/api/paiements/confirmer");
-        environment.setProperty("paypal.cancel-url", "https://api.example.org/api/paiements/annuler");
     }
 }

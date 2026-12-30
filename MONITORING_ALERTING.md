@@ -141,5 +141,5 @@ maintenance et validation humaine.
   requetes.
 - Activer Sentry web/mobile en production.
 - Capturer les erreurs API 5xx cote web/mobile avec le request id.
-- Ajouter un suivi dedie des webhooks Stripe/PayPal.
+- Ajouter un suivi dedie des webhooks Stripe.
 - Ajouter un suivi des echecs de sauvegarde.

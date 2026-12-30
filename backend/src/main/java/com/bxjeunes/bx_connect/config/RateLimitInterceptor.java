@@ -68,9 +68,6 @@ public class RateLimitInterceptor implements HandlerInterceptor {
         if (HttpMethod.POST.matches(method) && "/api/stripe/checkout".equals(path)) {
             return new RateLimitRule(10, Duration.ofMinutes(5));
         }
-        if (HttpMethod.POST.matches(method) && "/api/paiements/creer".equals(path)) {
-            return new RateLimitRule(10, Duration.ofMinutes(5));
-        }
 
         return null;
     }

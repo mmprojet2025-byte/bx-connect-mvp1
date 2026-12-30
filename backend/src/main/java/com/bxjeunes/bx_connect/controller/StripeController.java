@@ -128,7 +128,7 @@ public class StripeController {
         return ResponseEntity.ok(stripeService.mesPaymentsStripe());
     }
 
-    // ─── Historique complet (PayPal + Stripe) ────────────────────────────────
+    // ─── Historique complet (tous fournisseurs) ────────────────────────────────
     // GET /api/stripe/historique
     @GetMapping("/historique")
     @PreAuthorize("hasAnyRole('MEMBRE', 'PARTENAIRE', 'REFERENT', 'ADMIN')")

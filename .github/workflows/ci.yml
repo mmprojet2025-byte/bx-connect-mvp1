@@ -43,7 +43,6 @@ jobs:
       JWT_SECRET: ci-only-jwt-secret-key-at-least-thirty-two-bytes-long
       BX_PRODUCTION: "false"
       FEATURES_PAYMENTS_STRIPE_ENABLED: "false"
-      FEATURES_PAYMENTS_PAYPAL_ENABLED: "false"
 
     steps:
       - name: Recuperer le depot
