@@ -81,9 +81,9 @@ jobs:
         working-directory: frontend-web
         run: npm ci
 
-      - name: Installer Chromium pour Playwright
+      - name: Installer Chromium et WebKit pour Playwright
         working-directory: frontend-web
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Verifier le frontend web
         working-directory: frontend-web
