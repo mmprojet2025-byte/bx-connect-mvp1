@@ -49,7 +49,6 @@ Les variables `VITE_*` sont publiques dans le bundle navigateur.
 | Stripe | `FEATURES_PAYMENTS_STRIPE_ENABLED=true` uniquement avec configuration TEST complète | Fournisseur désactivé tant que l’environnement n’est pas validé ; aucune opération LIVE autorisée ici |
 | Secrets Stripe | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` du même compte TEST et du listener visé | Secrets de l’endpoint hébergé correspondant, hors Git |
 | Retours Stripe | Propriétés `stripe.success-url` et `stripe.cancel-url` vers le Web ciblé | `STRIPE_SUCCESS_URL`, `STRIPE_CANCEL_URL` HTTPS |
-| PayPal | `FEATURES_PAYMENTS_PAYPAL_ENABLED=false` pour cette répétition | Hors scénario de réception Stripe ; ne pas activer implicitement |
 | Réinitialisation email | `PASSWORD_RESET_EMAIL_ENABLED=true` seulement avec SMTP contrôlé configuré | Activation requise par le garde-fou de production |
 | Liens email | `PASSWORD_RESET_FRONTEND_URL`, `PASSWORD_RESET_FROM_ADDRESS`, `PASSWORD_RESET_TOKEN_TTL` (15 minutes par défaut) | URL HTTPS, expéditeur utilisable, TTL adapté |
 | SMTP | Propriétés `spring.mail.*` explicitement injectées en dev, ex. variables `SPRING_MAIL_HOST`/`SPRING_MAIL_PORT` ; capture locale pour l’audit | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` ; authentification et STARTTLS requis par le profil prod |

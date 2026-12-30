@@ -25,7 +25,7 @@ async function setup(page, { pending = false, lang = 'fr' } = {}) {
   await page.route(url => url.pathname.startsWith('/api/'), async route => {
     const request = route.request(), path = new URL(request.url()).pathname
     if (request.method() !== 'GET') state.writes.push(path)
-    if (path === '/api/activites/paiement-options') return route.fulfill({ json: { STRIPE: true, PAYPAL: false } })
+    if (path === '/api/activites/paiement-options') return route.fulfill({ json: { STRIPE: true } })
     if (path === '/api/activites/options-filtres') return route.fulfill({ json: { categories: [], themes: [], lieux: [] } })
     if (path === '/api/activites') return route.fulfill({ json: [state.activity] })
     if (path === '/api/activites/42') return route.fulfill({ json: state.paid

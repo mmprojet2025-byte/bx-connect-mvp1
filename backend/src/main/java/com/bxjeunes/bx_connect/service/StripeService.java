@@ -338,7 +338,7 @@ public class StripeService {
                 .collect(Collectors.toList());
     }
 
-    // ─── Historique complet (PayPal + Stripe) ────────────────────────────────
+    // ─── Historique complet (tous fournisseurs) ────────────────────────────────
     public List<PaiementResponse> tousLesPaiements() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User donateur = userRepository.findByEmail(email)

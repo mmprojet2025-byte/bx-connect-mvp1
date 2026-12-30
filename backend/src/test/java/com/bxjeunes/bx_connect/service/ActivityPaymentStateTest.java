@@ -27,23 +27,36 @@ class ActivityPaymentStateTest {
     }
     @Test void deadlineAndCancelledAndPrivateActivityRejectPayment() {
         activity.setDateLimiteInscription(LocalDateTime.now().minusSeconds(1));
-        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,"PAYPAL")).hasMessageContaining("clôturées");
+        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,"STRIPE")).hasMessageContaining("clôturées");
         activity.setDateLimiteInscription(null); activity.setStatut(StatutActivite.ANNULEE);
-        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,"PAYPAL")).hasMessageContaining("clôturées");
+        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,"STRIPE")).hasMessageContaining("clôturées");
         activity.setStatut(StatutActivite.PUBLIEE); activity.setVisibilite(VisibiliteActivite.PRIVE_GROUPE);
-        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,"PAYPAL")).isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
+        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,"STRIPE")).isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
         verifyNoInteractions(payments);
     }
     @Test void fullActivityDoesNotReserve() {
         when(registrations.countByActiviteIdAndStatutIn(eq(2L), anyList())).thenReturn(1L);
-        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,"PAYPAL")).hasMessageContaining("complète");
+        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,"STRIPE")).hasMessageContaining("complète");
         verify(registrations,never()).saveAndFlush(any());
     }
     @Test void pendingRetryReusesAttemptAndCannotSwitchProvider() {
         var p = payment(); when(payments.findByActiviteId(2L)).thenReturn(List.of(p));
         assertThat(service.prepare(2L,user,BigDecimal.TEN,"STRIPE")).isSameAs(p);
-        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,"PAYPAL")).hasMessageContaining("autre fournisseur");
-        verify(registrations,never()).saveAndFlush(any());
+        p.setFournisseur("PAYPAL"); // Historical row created before that provider was removed.
+        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,"STRIPE")).hasMessageContaining("autre fournisseur");
+        verify(registrations,never()).saveAndFlush(any()); verify(payments,never()).saveAndFlush(any());
+    }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.NullSource
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"PAYPAL", "DECLARATION"})
+    void onlyStripeCanPrepareOrAttachAnActivityPayment(String provider) {
+        assertThatThrownBy(() -> service.prepare(2L,user,BigDecimal.TEN,provider)).hasMessageContaining("non pris en charge");
+        assertThatThrownBy(() -> service.attach(2L,3L,"external","https://provider.test",provider)).hasMessageContaining("non pris en charge");
+        verifyNoInteractions(activities, registrations, payments);
+    }
+    @Test void aNewSupportHasNoImplicitProvider() {
+        assertThat(new SoutienFinancier().getFournisseur()).isNull();
+        assertThat(new SoutienFinancier().getTypeSource()).isNull();
     }
     @Test void successIsIdempotentAndExpirationCannotUndoIt() {
         var p = payment(); service.complete(p,true); service.complete(p,true); service.complete(p,false);

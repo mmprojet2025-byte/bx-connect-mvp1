@@ -29,8 +29,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/api/auth/forgot-password",
                         "/api/auth/reset-password",
                         "/api/upload",
-                        "/api/stripe/checkout",
-                        "/api/paiements/creer"
+                        "/api/stripe/checkout"
                 );
     }
 

@@ -73,11 +73,10 @@ FRONTEND_URL
 
 En production, les paramètres de super-administration, SMTP, stockage et observabilité doivent également être fournis par un gestionnaire de secrets ou l'environnement d'exécution.
 
-Stripe et PayPal sont désactivés par défaut :
+Stripe est désactivé par défaut :
 
 ```text
 FEATURES_PAYMENTS_STRIPE_ENABLED=false
-FEATURES_PAYMENTS_PAYPAL_ENABLED=false
 ```
 
 N'activez un fournisseur qu'après avoir configuré et validé ses propres identifiants hors du dépôt.
@@ -179,7 +178,7 @@ Consultez [SECURITY.md](SECURITY.md) avant de signaler une vulnérabilité. Ne p
 - aucune production publique n'est actuellement annoncée ;
 - l'hébergement, le domaine, HTTPS, SMTP, le stockage persistant et le monitoring doivent encore être configurés et validés ;
 - une recette de préproduction multi-rôles reste nécessaire ;
-- les paiements Stripe et PayPal sont hors du MVP initial et restent désactivés ;
+- les paiements Stripe sont hors du MVP initial et restent désactivés ;
 - la publication mobile iOS/Android constitue une phase distincte ;
 - les procédures RGPD doivent être complétées et validées avant de traiter des données réelles.
 

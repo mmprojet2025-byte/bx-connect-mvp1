@@ -62,9 +62,9 @@ Retour a la normale :
 
 Ne jamais modifier une migration deja appliquee en production.
 
-## Paiement Stripe/PayPal defaillant
+## Paiement Stripe defaillant
 
-1. Verifier les variables Stripe/PayPal.
+1. Verifier les variables Stripe.
 2. Verifier les dashboards fournisseur.
 3. Verifier les logs webhook/callback.
 4. Identifier si l'argent a ete capture, autorise ou refuse.
@@ -93,7 +93,6 @@ Secrets concernes :
 - `DB_PASSWORD`
 - `STRIPE_SECRET_KEY`
 - `STRIPE_WEBHOOK_SECRET`
-- `PAYPAL_CLIENT_SECRET`
 - DSN ou cles de monitoring selon criticite.
 
 ## Compte admin compromis

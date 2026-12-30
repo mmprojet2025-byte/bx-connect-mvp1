@@ -14,7 +14,7 @@ public class PaiementRequest {
     private Long activiteId;  // Soutien à une activité
     private Long projetId;    // Soutien à un projet
 
-    // Fournisseur : 'PAYPAL' ou 'STRIPE' (défaut : STRIPE)
+    // Fournisseur : 'STRIPE'
     private String fournisseur = "STRIPE";
 
     // Message optionnel du donateur/partenaire

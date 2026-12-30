@@ -73,7 +73,7 @@ export default function PaymentHistoryScreen() {
                t('paymentHistory.supportFallback')}
             </Text>
             <Text style={styles.cardDate}>
-              {item.fournisseur || 'STRIPE'} ·{' '}
+              {item.fournisseur || t('paymentHistory.providerUnknown')} ·{' '}
               {item.dateCreation
                 ? new Date(item.dateCreation).toLocaleDateString(i18n.language || 'fr-BE')
                 : '—'}

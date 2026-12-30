@@ -10,7 +10,7 @@ d'hebergement avant l'ouverture aux utilisateurs.
 - Frontend web : application Vite/React dans `frontend-web/`.
 - Mobile : application Expo/React Native dans `mobile/`.
 - Base de donnees : MySQL, schema gere par Flyway.
-- Paiements : Stripe et PayPal selon les variables de production.
+- Paiements : Stripe selon les variables de production.
 - Fichiers publics : uploads servis par le backend via `/uploads/**`.
 
 ## Prerequis production
@@ -65,8 +65,7 @@ Variables backend minimales :
 - `PASSWORD_RESET_FRONTEND_URL`
 - `PASSWORD_RESET_FROM_ADDRESS`
 - `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`
-- variables Stripe si Stripe est active ;
-- variables PayPal si PayPal est actif.
+- variables Stripe si Stripe est active.
 
 Variables frontend/mobile :
 
@@ -149,7 +148,6 @@ A completer avant production :
 - Responsable sauvegarde/restauration :
 - Contact hebergeur :
 - Contact Stripe :
-- Contact PayPal :
 
 ## Documents lies
 

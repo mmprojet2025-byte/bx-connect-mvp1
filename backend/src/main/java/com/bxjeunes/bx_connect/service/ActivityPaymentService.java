@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Isolation;
 
-/** Shared activity rules for the existing Stripe and PayPal adapters.
+/** Shared activity rules for the Stripe adapter.
  * All callers hold a transaction; activity lock is always acquired before payment/registration access.
  */
 @Service
@@ -37,6 +37,7 @@ public class ActivityPaymentService {
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
     public SoutienFinancier prepare(Long activityId, User user, BigDecimal amount, String provider) {
+        requireStripe(provider);
         Activite activity = lock(activityId);
         SoutienFinancier existing = pending(activity, user, amount, provider);
         if (existing != null) {
@@ -45,7 +46,7 @@ public class ActivityPaymentService {
             return existing;
         }
         long expires = ActivityCheckoutWindow.expiresAt(activity, clock);
-        if ("STRIPE".equals(provider) && !ActivityCheckoutWindow.canOpen(activity, clock))
+        if (!ActivityCheckoutWindow.canOpen(activity, clock))
             throw new ActivityRuleException("PAYMENT_WINDOW_CLOSED", "Le délai restant est trop court pour ouvrir un paiement Stripe.");
         var payment = new SoutienFinancier();
         payment.setActivite(activity);
@@ -61,21 +62,21 @@ public class ActivityPaymentService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
     public SoutienFinancier attach(Long activityId, Long paymentId, String externalId, String url, String provider) {
+        requireStripe(provider);
         lock(activityId);
         var payment = payments.findByIdForUpdate(paymentId).orElseThrow();
-        if ("STRIPE".equals(provider)) {
-            if (payment.getStripeSessionId() != null && !payment.getStripeSessionId().equals(externalId))
-                throw new ActivityRuleException("Une autre session est déjà associée.");
-            payment.setStripeSessionId(externalId);
-            if (payment.getStatutPaiement() == StatutPaiement.EN_ATTENTE) payment.setCheckoutUrl(url);
-        } else {
-            if (payment.getPaypalPaymentId() != null && !payment.getPaypalPaymentId().equals(externalId))
-                throw new ActivityRuleException("Un autre paiement est déjà associé.");
-            payment.setPaypalPaymentId(externalId); payment.setApprovalUrl(url);
-        }
+        if (payment.getStripeSessionId() != null && !payment.getStripeSessionId().equals(externalId))
+            throw new ActivityRuleException("Une autre session est déjà associée.");
+        payment.setStripeSessionId(externalId);
+        if (payment.getStatutPaiement() == StatutPaiement.EN_ATTENTE) payment.setCheckoutUrl(url);
         payment = payments.saveAndFlush(payment);
         com.bxjeunes.bx_connect.dto.PaiementResponse.fromEntity(payment); // Initialize response relations before transaction closes.
         return payment;
+    }
+
+    private static void requireStripe(String provider) {
+        if (!"STRIPE".equals(provider))
+            throw new IllegalArgumentException("Fournisseur de paiement non pris en charge.");
     }
 
     public Activite lock(Long id) {

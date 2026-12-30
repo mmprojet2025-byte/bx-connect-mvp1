@@ -48,7 +48,6 @@ public class SecurityPropertiesGuard implements BeanFactoryPostProcessor, Enviro
         requireProductionPasswordReset();
         requireProductionUploads();
         validateStripeConfiguration();
-        validatePayPalConfiguration();
     }
 
     private boolean isRelaxedProfile() {
@@ -191,21 +190,6 @@ public class SecurityPropertiesGuard implements BeanFactoryPostProcessor, Enviro
         requireRealSecret("stripe.webhook-secret");
         requireProductionUrl("stripe.success-url");
         requireProductionUrl("stripe.cancel-url");
-    }
-
-    private void validatePayPalConfiguration() {
-        if (!isFeatureEnabled("features.payments.paypal.enabled")) {
-            return;
-        }
-
-        requireRealSecret("paypal.client-id");
-        requireRealSecret("paypal.client-secret");
-        String mode = requireRealSecret("paypal.mode");
-        if (!mode.equalsIgnoreCase("sandbox") && !mode.equalsIgnoreCase("live")) {
-            throw new IllegalStateException("paypal.mode doit etre 'sandbox' ou 'live'.");
-        }
-        requireProductionUrl("paypal.return-url");
-        requireProductionUrl("paypal.cancel-url");
     }
 
     private boolean isFeatureEnabled(String propertyName) {

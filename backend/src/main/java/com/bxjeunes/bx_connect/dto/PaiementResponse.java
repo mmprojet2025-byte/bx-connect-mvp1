@@ -16,7 +16,6 @@ public class PaiementResponse {
     private com.bxjeunes.bx_connect.entity.StatutInscription statutInscription;
 
     // URLs de redirection client uniquement.
-    private String approvalUrl;
     private String checkoutUrl;
 
     // Commun
@@ -43,7 +42,6 @@ public class PaiementResponse {
         r.statutPaiement        = s.getStatutPaiement();
         r.fournisseur           = s.getFournisseur();
         r.statutInscription     = s.getInscription() == null ? null : s.getInscription().getStatut();
-        r.approvalUrl           = s.getApprovalUrl();
         // An activity Checkout can only be resumed after a fresh server-side Stripe check.
         r.checkoutUrl           = "STRIPE".equals(s.getFournisseur()) && s.getActivite() != null
                 ? null : s.getCheckoutUrl();
@@ -78,7 +76,6 @@ public class PaiementResponse {
     public StatutPaiement getStatutPaiement()  { return statutPaiement; }
     public String getFournisseur()             { return fournisseur; }
     public com.bxjeunes.bx_connect.entity.StatutInscription getStatutInscription() { return statutInscription; }
-    public String getApprovalUrl()             { return approvalUrl; }
     public String getCheckoutUrl()             { return checkoutUrl; }
     public String getMessage()                 { return message; }
     public LocalDateTime getDateCreation()     { return dateCreation; }

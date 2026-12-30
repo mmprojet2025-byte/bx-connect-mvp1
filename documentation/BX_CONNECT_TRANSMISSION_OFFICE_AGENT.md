@@ -16,7 +16,7 @@ La validation backend la plus récente est solide mais ne doit pas être extrapo
 
 La qualité frontend et mobile est moins démontrée. Le frontend ne déclare qu'un test Node ciblé sur la politique de mot de passe ; aucun framework E2E n'est configuré dans `package.json`. Un dossier `dist/` local existe, mais son horodatage (5 août 2026) précède le commit documenté : il ne constitue pas une preuve de build du commit courant. Le mobile dispose d'une commande lint, mais d'aucune commande de test. Aucun résultat local actuel ne prouve un build iOS, Android ou EAS distribuable.
 
-La sécurité a reçu plusieurs renforcements vérifiables : contrôle des rôles et de l'appartenance métier, garde de configuration de production, CORS explicite, validation des entrées, limitation de débit ciblée, contrôle binaire des images uploadées, jetons de réinitialisation à usage unique stockés sous forme de hash, version de credentials intégrée au JWT, Request ID et nettoyage des événements Sentry. Les paiements Stripe et PayPal sont désactivés par défaut ; lorsque désactivés, leurs configurations, services, contrôleurs et endpoints ne sont pas chargés. Ils ne font pas partie du MVP initial.
+La sécurité a reçu plusieurs renforcements vérifiables : contrôle des rôles et de l'appartenance métier, garde de configuration de production, CORS explicite, validation des entrées, limitation de débit ciblée, contrôle binaire des images uploadées, jetons de réinitialisation à usage unique stockés sous forme de hash, version de credentials intégrée au JWT, Request ID et nettoyage des événements Sentry. Les paiements Stripe sont désactivés par défaut ; lorsque désactivés, leurs configurations, services, contrôleurs et endpoints ne sont pas chargés. Ils ne font pas partie du MVP initial.
 
 Des limites importantes subsistent. Le token web est conservé dans `localStorage`, ce qui augmente l'impact potentiel d'une faille XSS. CSRF est désactivé dans une architecture stateless avec bearer token ; cette décision doit être réévaluée si l'authentification passe à des cookies. Le rate limiting est en mémoire, par instance, et fait confiance au premier `X-Forwarded-For` sans preuve de configuration d'un proxy de confiance. Les uploads sont stockés sur le système de fichiers local et servis publiquement ; aucun stockage objet persistant, antivirus, politique de rétention ou sauvegarde de fichiers n'est opérationnellement démontré.
 
@@ -120,7 +120,7 @@ Les tags historiques ne doivent pas être interprétés comme des versions effec
 - Une base MySQL est requise ; Flyway contrôle le schéma.
 - Les secrets et URL de production doivent être fournis hors Git.
 - Le stockage local des uploads ne convient pas sans volume persistant et stratégie de sauvegarde.
-- Les services SMTP, Sentry, Expo Push, Stripe et PayPal dépendent de fournisseurs externes non prouvés comme opérationnels.
+- Les services SMTP, Sentry, Expo Push et Stripe dépendent de fournisseurs externes non prouvés comme opérationnels.
 - Le projet est individuel : charge de développement, recette, exploitation et documentation concentrée sur une personne, à confirmer.
 
 **Sources :** `backend/pom.xml`, `backend/src/main/resources/application*.properties`, `frontend-web/src/App.jsx`, contrôleurs et services backend, `PRODUCTION_RUNBOOK.md`.
@@ -139,7 +139,7 @@ flowchart LR
     DB[(MySQL\nFlyway V1-V5)]
     FS[(Uploads locaux\nà remplacer/industrialiser)]
     EXT[Services externes optionnels\nSMTP / Expo / Sentry]
-    PAY[Stripe / PayPal\ndésactivés par défaut]
+    PAY[Stripe\ndésactivé par défaut]
 
     V --> W
     V --> M
@@ -202,7 +202,7 @@ Les routes publiques sont définies dans `SecurityConfig.java`. Les autres exige
 - SMTP : implémenté pour la réinitialisation, désactivé en développement par défaut, obligatoire hors profils relâchés.
 - Expo Push : service et enregistrement d'appareils présents ; fonctionnement réel non vérifié ici.
 - Sentry : intégrations web/mobile avec sanitizers ; activation réelle dépend de variables.
-- Stripe/PayPal : SDK présents mais chaînes de beans conditionnelles et désactivées par défaut.
+- Stripe : SDK présent mais chaîne de beans conditionnelle et désactivée par défaut.
 
 **Sources :** `backend/src/main/java/com/bxjeunes/bx_connect/`, `frontend-web/src/App.jsx`, `frontend-web/src/context/AuthContext.jsx`, `frontend-web/src/api/axios.js`, `mobile/src/navigation/AppNavigator.js`, `mobile/src/services/secureAuthStorage.js`.
 
@@ -221,7 +221,6 @@ Les versions préfixées par `^` ou `~` sont les contraintes déclarées ; le lo
 | JJWT | 0.12.3 | Création et validation JWT | `backend/pom.xml`, `JwtService.java` |
 | Springdoc OpenAPI | 2.8.6 | Swagger/OpenAPI | `backend/pom.xml`, `SwaggerConfig.java` |
 | Stripe Java | 25.3.0 | Paiement optionnel | `backend/pom.xml` |
-| PayPal REST SDK | 1.14.0 | Paiement optionnel ; SDK ancien à réévaluer avant activation | `backend/pom.xml` |
 | Testcontainers | version gérée par Boot | MySQL jetable de test | `backend/pom.xml`, `MySqlContainerSmokeTest.java` |
 | React | ^19.2.6 | Interface web | `frontend-web/package.json` |
 | Vite | ^8.0.12 | Build et serveur web | `frontend-web/package.json` |
@@ -353,7 +352,7 @@ Les pages frontend ne sont pas une preuve suffisante d'autorisation ; les contr�
 | Annonce/opportunité | Auteur autorisé crée ; modération ; publication ciblée | catégories, public cible, `EN_ATTENTE/PUBLIEE/REFUSEE` | **Implémenté ; couverture backend présente** |
 | Partenaires/affectations | Profil partenaire ; admin affecte à référent/groupe ; partenaire consulte son espace | affectations actives/inactives ; contrôle du partenaire courant | **Implémenté backend ; certaines pages web masquées** |
 | Soutien | Soutien financier manuel vers projet/activité ; administration consulte | statuts paiement conservés ; soutien manuel indépendant des SDK | **Implémenté, mais frontière fonctionnelle à confirmer** |
-| Stripe/PayPal | Activation explicite par fournisseur ; création de sessions/paiements et callbacks | désactivés par défaut ; démarrage bloqué si activés sans configuration valide | **Implémenté mais hors MVP et non validé avec comptes réels** |
+| Stripe | Activation explicite ; création de sessions/paiements et webhook | désactivé par défaut ; démarrage bloqué si activé sans configuration valide | **Implémenté mais hors MVP et non validé avec comptes réels** |
 | Messagerie | Fils liés à groupe/projet ; messages d'utilisateurs autorisés | visibilité et ownership contrôlés | **Implémenté et testé backend** |
 | Conversations métier | ADMIN–REFERENT ou ADMIN–PARTENAIRE, participants et messages | contexte groupe/projet/soutien ; actif/archivé | **Implémenté web/mobile/backend ; recette E2E à faire** |
 | Administration utilisateurs | Admin consulte et gère des utilisateurs métier | protections contre accès/élévation indus | **Implémenté et testé partiellement** |
@@ -393,7 +392,6 @@ Les pages frontend ne sont pas une preuve suffisante d'autorisation ; les contr�
 - Aucun antivirus, sandbox de fichier ou stockage objet avec URL signée n'est présent.
 - Les anciens secrets potentiels doivent être considérés compromis jusqu'à rotation vérifiée.
 - Les uploads sensibles retirés de l'arbre courant restent dans l'historique Git et plusieurs tags. Une suppression normale ne suffit pas ; une simulation et une purge coordonnée restent en attente.
-- Le SDK PayPal déclaré est ancien ; il ne doit pas être réactivé sans audit et stratégie de migration.
 
 **Sources :** `SecurityConfig.java`, `JwtService.java`, `JwtAuthFilter.java`, `SecurityPropertiesGuard.java`, `RateLimitInterceptor.java`, `UploadController.java`, `AuthService.java`, `PasswordResetService.java`, `frontend-web/src/context/AuthContext.jsx`, `mobile/src/services/secureAuthStorage.js`, configurations Sentry.
 
@@ -635,7 +633,7 @@ Les motivations, arbitrages personnels, apprentissages et difficultés humaines 
 ### Évolutions facultatives ou reportables
 
 - application mobile distribuée dans les stores ;
-- paiements Stripe/PayPal après audit séparé ;
+- paiements Stripe après audit séparé ;
 - prestations bénévoles visibles ;
 - centre d'impact et rapports avancés ;
 - analytics enrichis sans données personnelles ;

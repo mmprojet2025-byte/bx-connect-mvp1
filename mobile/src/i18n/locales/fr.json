@@ -1304,6 +1304,7 @@
   "paymentHistory": {
     "loadError": "Impossible de charger l’historique.",
     "supportFallback": "Soutien BX-CONNECT",
+    "providerUnknown": "Moyen de paiement non précisé",
     "loginTitle": "Connexion requise",
     "loginText": "Connectez-vous pour voir votre historique.",
     "title": "Historique des paiements",

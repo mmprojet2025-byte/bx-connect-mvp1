@@ -1300,6 +1300,7 @@
   "paymentHistory": {
     "loadError": "Unable to load history.",
     "supportFallback": "BX-CONNECT support",
+    "providerUnknown": "Payment method not specified",
     "loginTitle": "Sign-in required",
     "loginText": "Sign in to view your history.",
     "title": "Payment history",

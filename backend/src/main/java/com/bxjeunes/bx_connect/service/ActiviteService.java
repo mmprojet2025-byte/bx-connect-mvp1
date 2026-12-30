@@ -44,8 +44,6 @@ public class ActiviteService {
     private java.time.Clock clock = java.time.Clock.systemUTC();
     @org.springframework.beans.factory.annotation.Value("${features.payments.stripe.enabled:false}")
     private boolean stripeEnabled;
-    @org.springframework.beans.factory.annotation.Value("${features.payments.paypal.enabled:false}")
-    private boolean paypalEnabled;
 
     private static final Logger log = LoggerFactory.getLogger(ActiviteService.class);
     @org.springframework.beans.factory.annotation.Autowired
@@ -706,7 +704,7 @@ public class ActiviteService {
         if (activite.getCapaciteMax() > 0 && responseComplete(activite)) {
             return "COMPLETE";
         }
-        if (!activite.isGratuite() && stripeEnabled && !paypalEnabled && !ActivityCheckoutWindow.canOpen(activite, clock))
+        if (!activite.isGratuite() && stripeEnabled && !ActivityCheckoutWindow.canOpen(activite, clock))
             return "PAYMENT_WINDOW_CLOSED";
         return null;
     }

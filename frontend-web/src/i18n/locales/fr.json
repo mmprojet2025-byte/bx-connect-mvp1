@@ -2302,7 +2302,8 @@
     "empty": "Aucun paiement pour le moment.",
     "emptyStatus": "Aucun paiement avec le statut \"{{status}}\".",
     "discoverActivitiesToSupport": "Découvrir les activités à soutenir",
-    "bxSupport": "Soutien BX-CONNECT"
+    "bxSupport": "Soutien BX-CONNECT",
+    "providerUnknown": "Moyen de paiement non précisé"
   },
   "activityFeed": {
     "title": "Mon fil d’activité",
@@ -3164,7 +3165,6 @@
     "cancelHelp": "L’activité ne sera plus disponible aux inscriptions. Les données existantes seront conservées. Aucun remboursement automatique ne sera effectué.",
     "back": "Retour",
     "stripe": "Payer avec Stripe",
-    "paypal": "Payer avec PayPal",
     "paymentPending": "Paiement en attente de confirmation",
     "paymentConfirmed": "Paiement confirmé",
     "paymentError": "Le paiement est indisponible. Réessayez ou contactez l’organisateur.",

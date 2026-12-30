@@ -137,7 +137,7 @@ MAIL_USERNAME=<smtp-user>
 MAIL_PASSWORD=<smtp-password>
 ```
 
-Ajouter les variables Stripe/PayPal si les paiements sont actifs.
+Ajouter les variables Stripe si les paiements sont actifs.
 
 `UPLOAD_DIR` doit pointer vers un repertoire persistant accessible en ecriture.
 Un chemin absolu est conserve ; un chemin relatif est resolu depuis `user.dir`.

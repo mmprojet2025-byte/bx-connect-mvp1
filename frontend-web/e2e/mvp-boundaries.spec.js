@@ -28,7 +28,7 @@ async function setup(page, lang, authenticated = true) {
       cancelled = true
       return route.fulfill({ status: 204 })
     }
-    if (path === '/api/activites/paiement-options') return route.fulfill({ json: { STRIPE: true, PAYPAL: false } })
+    if (path === '/api/activites/paiement-options') return route.fulfill({ json: { STRIPE: true } })
     return route.fulfill({ json: path.endsWith('/count') ? { nonLues: 0 } : [] })
   })
   return requests

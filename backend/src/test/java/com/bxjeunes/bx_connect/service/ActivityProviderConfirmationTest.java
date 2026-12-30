@@ -2,8 +2,6 @@ package com.bxjeunes.bx_connect.service;
 
 import com.bxjeunes.bx_connect.entity.*;
 import com.bxjeunes.bx_connect.repository.*;
-import com.paypal.api.payments.*;
-import com.paypal.base.rest.APIContext;
 import org.junit.jupiter.api.*;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,7 +19,6 @@ class ActivityProviderConfirmationTest {
     final InscriptionRepository registrations = mock(InscriptionRepository.class);
     final ActivityPaymentService rules = new ActivityPaymentService(activities, registrations, payments, mock(MembreGroupeRepository.class));
     final StripeService stripe = spy(new StripeService(payments, mock(UserRepository.class), activities, mock(ProjetRepository.class)));
-    final PayPalService paypal = spy(new PayPalService(mock(APIContext.class), payments, mock(UserRepository.class), activities, mock(ProjetRepository.class)));
     final SoutienFinancier payment = new SoutienFinancier();
     final Activite activity = new Activite();
     @BeforeEach void setup() {
@@ -36,11 +33,9 @@ class ActivityProviderConfirmationTest {
         when(payments.findById(3L)).thenReturn(Optional.of(payment));
         when(payments.findByIdForUpdate(3L)).thenReturn(Optional.of(payment));
         when(payments.findByStripeSessionId("cs_test_activity")).thenReturn(Optional.of(payment));
-        when(payments.findByPaypalPaymentId("pp_test_activity")).thenReturn(Optional.of(payment));
         when(payments.save(any())).thenAnswer(call -> call.getArgument(0));
         ReflectionTestUtils.setField(stripe,"activityPayments",rules);
         ReflectionTestUtils.setField(stripe,"webhookSecret","test-webhook-secret");
-        ReflectionTestUtils.setField(paypal,"activityPayments",rules);
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user.getEmail(),"unused"));
     }
     @AfterEach void clear() { SecurityContextHolder.clearContext(); }
@@ -67,54 +62,6 @@ class ActivityProviderConfirmationTest {
         webhook("checkout.session.expired", "unpaid", 1000);
         assertThat(payment.getStatutPaiement()).isEqualTo(StatutPaiement.ANNULE);
         assertThat(payment.getInscription().getStatut()).isEqualTo(StatutInscription.ANNULEE);
-    }
-    @Test void paypalCancellationReleasesUncapturedPaymentAndPreventsLaterCapture() throws Exception {
-        doReturn(new Payment().setState("created")).when(paypal).lirePaiementExterne(anyString());
-        paypal.annulerPaiement("pp_test_activity");
-        assertThat(payment.getInscription().getStatut()).isEqualTo(StatutInscription.ANNULEE);
-        assertThatThrownBy(() -> paypal.confirmerPaiement("pp_test_activity", "payer"))
-                .isInstanceOf(IllegalArgumentException.class);
-        verify(paypal, never()).executerPaiementExterne(any(), any(), anyString());
-    }
-    @Test void paypalPendingSettlementCannotBeCancelledOrCapturedAgain() throws Exception {
-        doReturn(remote("pending")).when(paypal).lirePaiementExterne(anyString());
-        paypal.confirmerPaiement("pp_test_activity", "payer");
-        assertThatThrownBy(() -> paypal.annulerPaiement("pp_test_activity"))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThat(payment.getInscription().getStatut()).isEqualTo(StatutInscription.EN_ATTENTE_PAIEMENT);
-        verify(paypal, never()).executerPaiementExterne(any(), any(), anyString());
-    }
-    @Test void paypalWrongRemoteAmountCannotConfirm() throws Exception {
-        var remote = remote("completed");
-        remote.getTransactions().getFirst().getAmount().setTotal("1.00");
-        doReturn(remote).when(paypal).lirePaiementExterne(anyString());
-        assertThatThrownBy(() -> paypal.confirmerPaiement("pp_test_activity", "payer"))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThat(payment.getInscription().getStatut()).isEqualTo(StatutInscription.EN_ATTENTE_PAIEMENT);
-    }
-    @Test void paypalSuccessConfirmedOnlyAfterCompletedSaleAndRetryDoesNotCaptureAgain() throws Exception {
-        doReturn(new Payment().setState("created")).when(paypal).lirePaiementExterne(anyString());
-        doReturn(remote("completed")).when(paypal).executerPaiementExterne(any(),any(),anyString());
-        paypal.confirmerPaiement("pp_test_activity","payer");
-        paypal.confirmerPaiement("pp_test_activity","payer");
-        assertThat(payment.getInscription().getStatut()).isEqualTo(StatutInscription.PAYEE);
-        verify(paypal,times(1)).executerPaiementExterne(any(),any(),anyString());
-    }
-    @Test void paypalPendingSaleDoesNotConfirmAndForeignOwnerCannotCapture() throws Exception {
-        doReturn(new Payment().setState("created")).when(paypal).lirePaiementExterne(anyString());
-        doReturn(remote("pending")).when(paypal).executerPaiementExterne(any(),any(),anyString());
-        paypal.confirmerPaiement("pp_test_activity","payer");
-        assertThat(payment.getInscription().getStatut()).isEqualTo(StatutInscription.EN_ATTENTE_PAIEMENT);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken("other@test.invalid","unused"));
-        assertThatThrownBy(() -> paypal.confirmerPaiement("pp_test_activity","payer")).isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
-        verify(paypal,times(1)).executerPaiementExterne(any(),any(),anyString());
-    }
-    @Test void paypalPaidRemoteReconcilesAfterDeadlineWithoutNewCapture() throws Exception {
-        activity.setDateLimiteInscription(LocalDateTime.now().minusHours(1));
-        doReturn(remote("completed")).when(paypal).lirePaiementExterne(anyString());
-        paypal.confirmerPaiement("pp_test_activity","payer");
-        assertThat(payment.getInscription().getStatut()).isEqualTo(StatutInscription.PAYEE);
-        verify(paypal,never()).executerPaiementExterne(any(),any(),anyString());
     }
     @Test void newerSignedEventRetrievesExistingSessionAndRemainsIdempotent() throws Exception {
         var remote = stripeSession();
@@ -428,11 +375,6 @@ class ActivityProviderConfirmationTest {
                 + "\"object\":\"checkout.session\",\"metadata\":{\"activity_payment_id\":\"3\"}}}}";
     }
 
-    private Payment remote(String state) {
-        var transaction = new Transaction(); transaction.setAmount(new Amount().setCurrency("EUR").setTotal("10.00"));
-        transaction.setRelatedResources(List.of(new RelatedResources().setSale(new Sale().setState(state))));
-        return new Payment().setState("approved").setTransactions(List.of(transaction));
-    }
     private void webhook(String type,String status,long amount) throws Exception {
         String sessionState = "checkout.session.expired".equals(type) ? "expired" : "complete";
         String payload = "{\"id\":\"evt_test\",\"object\":\"event\",\"api_version\":\"" + com.stripe.Stripe.API_VERSION

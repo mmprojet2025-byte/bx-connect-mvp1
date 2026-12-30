@@ -56,6 +56,24 @@ class ActivityCheckoutWindowTest {
         assertThat(dto.getStripeCheckoutDateLimite()).isEqualTo(ActivityCheckoutWindow.closesAt(activity).minusSeconds(1860));
     }
 
+    @ParameterizedTest
+    @CsvSource({"true,PAYMENT_WINDOW_CLOSED", "false,"})
+    void tooShortWindowIsRefusedWheneverStripeIsEnabled(boolean stripeEnabled, String expectedReason) {
+        var clock = Clock.fixed(Instant.parse("2026-07-15T10:00:00Z"), ZoneOffset.UTC);
+        var activity = activity(clock, 1859);
+        var activities = mock(ActiviteRepository.class); var users = mock(UserRepository.class);
+        var member = new User(); member.setId(1L); member.setEmail("member@test.invalid"); member.setRole(Role.MEMBRE); member.setActif(true);
+        when(activities.findById(2L)).thenReturn(Optional.of(activity));
+        when(users.findByEmail(member.getEmail())).thenReturn(Optional.of(member));
+        var service = new ActiviteService(activities, users, mock(InscriptionRepository.class), mock(NotificationService.class),
+                mock(AuditLogService.class), mock(GroupeRepository.class), mock(MembreGroupeRepository.class));
+        ReflectionTestUtils.setField(service, "clock", clock);
+        ReflectionTestUtils.setField(service, "stripeEnabled", stripeEnabled);
+        var dto = service.getById(2L, member.getEmail());
+        assertThat(dto.getRaisonIndisponible()).isEqualTo(expectedReason);
+        assertThat(dto.isPeutSInscrire()).isEqualTo(!stripeEnabled);
+    }
+
     @Test void epochConversionDoesNotDependOnTheClocksZoneAndDurationIsBounded() {
         var instant = Instant.parse("2026-07-15T10:00:00Z");
         var utc = Clock.fixed(instant, ZoneOffset.UTC);
