@@ -102,8 +102,8 @@ jobs:
   # tous les projets WebKit s'executent donc sous macOS, au plus pres de Safari.
   frontend-web-webkit:
     name: Frontend web - Playwright WebKit (macOS)
-    runs-on: macos-latest
-    timeout-minutes: 25
+    runs-on: macos-15-intel
+    timeout-minutes: 45
 
     steps:
       - name: Recuperer le depot
